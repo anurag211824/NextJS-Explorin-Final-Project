@@ -1,0 +1,82 @@
+import { RoleType } from "@/generated/prisma";
+import { getUserFromCookies } from "@/service/helper";
+import { CreateToken } from "@/service/jwt";
+import db from "@/service/prisma";
+import { cookies } from "next/headers";
+
+export async function loginUser(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _: any,
+  args: { userCred: string; password: string }
+) {
+  try {
+    const cookieStore = await cookies();
+    const user = await db.user.findUnique({
+      where: {
+        email: args.userCred,
+      },
+    });
+    if (!user) return false;
+    if (user.password === args.password) {
+      const token = await CreateToken({ id: user.id });
+      cookieStore.set("token", token);
+      return true;
+    } else {
+      return false;
+    }
+  } catch (error) {
+    console.log(error);
+    return false;
+  }
+}
+
+export async function createUser(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _: any,
+  args: { name: string; email: string; username: string; password: string }
+) {
+  try {
+    const user = await getUserFromCookies();
+    if (!user) return null;
+    if (user.role != "admin") return null;
+
+    const createdUser = await db.user.create({
+      data: args,
+    });
+    return createdUser;
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+}
+
+export async function updateUserRole(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _: any,
+  args: {
+    userId: string;
+    role: RoleType;
+  }
+) {
+  try {
+    const user = await getUserFromCookies();
+    if(user?.role !="admin"){
+        return false
+    }
+    const updatedUser = await db.user.update({
+      where: {
+        id: args.userId,
+      },
+      data: {
+        role: args.role,
+      },
+    });
+    if (updatedUser) {
+      return true;
+    }
+  } catch (error) {
+    console.log(error);
+
+    return false;
+  }
+}
