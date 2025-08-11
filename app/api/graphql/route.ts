@@ -2,7 +2,12 @@ import { startServerAndCreateNextHandler } from "@as-integrations/next";
 import { ApolloServer } from "@apollo/server";
 import { NextRequest } from "next/server";
 import { gql } from "graphql-tag";
-import { createUser, loginUser, updateUserRole } from "./resolver/user";
+import {
+  createUser,
+  loginUser,
+  updateUserProfile,
+  updateUserRole,
+} from "./resolver/user";
 import { getUserFromCookies } from "@/service/helper";
 
 const typeDefs = gql`
@@ -11,8 +16,20 @@ const typeDefs = gql`
     currentUser: User
   }
   type Mutation {
-    createUser(name: String!,email: String!,username: String!,password: String!):User
-     updateUserRole(userId:String!,role:String!):Boolean
+    createUser(
+      name: String!
+      email: String!
+      username: String!
+      password: String!
+    ): User
+    updateUserRole(userId: String!, role: String!): Boolean
+    updateUserProfile(
+      userId: String!
+      name: String
+      email: String
+      username: String
+      avatar: String
+    ): Boolean
   }
 
   type User {
@@ -20,8 +37,8 @@ const typeDefs = gql`
     email: String
     username: String
     password: String
-    role:String
-    avatar:String
+    role: String
+    avatar: String
   }
 `;
 
@@ -32,8 +49,8 @@ const resolvers = {
   },
   Mutation: {
     createUser,
-    updateUserRole
-   
+    updateUserRole,
+    updateUserProfile,
   },
 };
 

@@ -60,8 +60,8 @@ export async function updateUserRole(
 ) {
   try {
     const user = await getUserFromCookies();
-    if(user?.role !="admin"){
-        return false
+    if (user?.role != "admin") {
+      return false;
     }
     const updatedUser = await db.user.update({
       where: {
@@ -77,6 +77,47 @@ export async function updateUserRole(
   } catch (error) {
     console.log(error);
 
+    return false;
+  }
+}
+
+export async function updateUserProfile(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  _: any,
+  args: {
+    userId: string;
+    name: string;
+    email: string;
+    username: string;
+    avatar: string;
+  }
+) {
+  try {
+    const dataTosave = {
+      name: args.name,
+      username: args.username,
+      avatar: args.avatar,
+      email: args.email,
+    };
+    const user = await getUserFromCookies();
+    if (user?.role != "admin" && user?.id != args.userId) return false;
+
+    const existingUser = await db.user.findUnique({
+      where: { username: args.username },
+    });
+    if (existingUser && existingUser.id !== args.userId) {
+      return false;
+    }
+
+    await db.user.update({
+      where: {
+        id: args.userId,
+      },
+      data: dataTosave,
+    });
+    return true;
+  } catch (error) {
+    console.log(error);
     return false;
   }
 }
